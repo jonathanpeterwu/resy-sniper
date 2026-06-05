@@ -58,6 +58,8 @@ export interface SniperOptions {
     target: WatchTarget,
     reservationId: string,
   ) => void | Promise<void>;
+  /** Fires when a matching slot is found (before booking or dry-run skip). */
+  onMatch?: (target: WatchTarget, slot: Slot) => void | Promise<void>;
   /** Fires after each poll so callers can track liveness. */
   onPoll?: () => void;
   recordObservation?: (o: Observation) => void | Promise<void>;
@@ -109,6 +111,7 @@ export class Sniper {
         if (!slot) continue;
 
         this.log(`match → ${slot.time} (${slot.type}); attempting`);
+        await this.opts.onMatch?.(target, slot);
         if (this.opts.dryRun) {
           this.log("dry-run: not booking");
           continue;

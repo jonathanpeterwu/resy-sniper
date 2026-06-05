@@ -9,6 +9,20 @@ import { createStore } from "./storage.js";
 import { createBookingNotifier } from "./notify.js";
 import { randomUUID } from "crypto";
 import { createInterface } from "readline";
+import { execSync } from "child_process";
+
+// ---------------------------------------------------------------------------
+// Open venue in browser for review
+// ---------------------------------------------------------------------------
+
+function openResyUrl(venueSlug: string | number, date: string, partySize: number): void {
+  const url = `https://resy.com/cities/new-york-ny/venues/${venueSlug}?date=${date}&seats=${partySize}`;
+  try {
+    execSync(`open "${url}"`, { stdio: "ignore" });
+  } catch {
+    console.log(`  → ${url}`);
+  }
+}
 
 // ---------------------------------------------------------------------------
 // Interactive prompt
@@ -246,13 +260,6 @@ async function main(): Promise<void> {
         getLastPollAt: () => lastPollAt,
       });
 
-      const onBook = async (
-        target: Parameters<Exclude<typeof notifier, undefined>>[0],
-        resId: string,
-      ) => {
-        await notifier?.(target, resId);
-      };
-
       const sniper = new Sniper(client, list, {
         intervalMs: Number(env("POLL_MS") ?? 5000),
         dryRun: args.includes("--dry-run"),
@@ -260,7 +267,21 @@ async function main(): Promise<void> {
         onPoll: () => {
           lastPollAt = Date.now();
         },
-        onBook,
+        onMatch: (target, slot) => {
+          openResyUrl(
+            target.venueName?.toLowerCase().replace(/\s+/g, "-") ?? target.venueId,
+            target.date,
+            target.partySize,
+          );
+        },
+        onBook: async (target, resId) => {
+          openResyUrl(
+            target.venueName?.toLowerCase().replace(/\s+/g, "-") ?? target.venueId,
+            target.date,
+            target.partySize,
+          );
+          await notifier?.(target, resId);
+        },
         recordObservation: (o) => obsLog.append(o),
       });
       await sniper.run();
