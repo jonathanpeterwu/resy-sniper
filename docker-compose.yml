@@ -1,0 +1,13 @@
+services:
+  sniper:
+    build: .
+    ports:
+      - "8080:8080"
+    env_file: .env
+    environment:
+      WATCHLIST_PATH: /data/watchlist.json
+      ODDS_LOG: /data/odds-log.jsonl
+      AUTH_STORE_PATH: /data/auth.json
+    volumes:
+      - ./data:/data
+    restart: unless-stopped

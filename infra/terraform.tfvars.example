@@ -1,0 +1,5 @@
+aws_region   = "us-east-1"
+instance_type = "t4g.nano"
+key_name     = "your-ec2-keypair"
+resy_api_key = "your-resy-api-key"
+notify_email = "you@example.com"

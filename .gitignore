@@ -1,0 +1,29 @@
+node_modules/
+dist/
+data/
+
+# Secrets — never commit
+.env
+auth.json
+
+# State files
+watchlist.json
+odds-log.jsonl
+
+# Terraform
+infra/.terraform/
+infra/*.tfstate
+infra/*.tfstate.backup
+infra/*.tfvars
+infra/.terraform.lock.hcl
+
+# OS
+.DS_Store
+*.swp
+
+# Docker
+data/
+
+# Misc
+.stackmemory/
+PLAN.md
